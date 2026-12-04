@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>A short study</title>
+<style>
+  /* Layout: one narrow column, one question per screen, progress on top.
+     Green always means Funniest / Most / Yes, red always means Weakest / Least / No. Blue is the only accent. */
+  :root {
+    --paper: #F3F4F7; --card: #FFFFFF; --ink: #15171C; --soft: #565B66; --line: #D5D8DF;
+    --accent: #2B55E0; --on-accent: #FFFFFF;
+    --best: #17804A; --best-bg: #E2F3E9; --worst: #B93A24; --worst-bg: #F9E5E0;
+    --body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --display: "Avenir Next", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #121419; --card: #1C1F27; --ink: #EEF0F4; --soft: #A3A8B4; --line: #343844;
+      --accent: #7C9BFF; --on-accent: #0B1024;
+      --best: #5FD08F; --best-bg: #17352A; --worst: #FF8D75; --worst-bg: #40211B;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #121419; --card: #1C1F27; --ink: #EEF0F4; --soft: #A3A8B4; --line: #343844;
+    --accent: #7C9BFF; --on-accent: #0B1024;
+    --best: #5FD08F; --best-bg: #17352A; --worst: #FF8D75; --worst-bg: #40211B;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  main { max-width: 580px; margin: 0 auto; padding: 20px 16px 48px; display: flex; flex-direction: column; gap: 18px; }
+
+  .banner { font-size: 13px; color: var(--soft); border: 1px dashed var(--line); border-radius: 8px; padding: 8px 12px; }
+  .bar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .25s ease; }
+  .step { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+  h1, h2 { font-family: var(--display); font-weight: 700; line-height: 1.15; text-wrap: balance; }
+  h1:focus, h2:focus { outline: none; }
+  h1 { font-size: 30px; }
+  h2 { font-size: 23px; }
+  p.lead { color: var(--soft); max-width: 60ch; }
+  .screen { display: flex; flex-direction: column; gap: 16px; }
+  .scene { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 14px 16px; }
+
+  .list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .item { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .item p { font-size: 18px; font-weight: 600; line-height: 1.3; }
+  .item.is-best { border-color: var(--best); background: var(--best-bg); }
+  .item.is-worst { border-color: var(--worst); background: var(--worst-bg); }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .chip { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); font-weight: 600; font-size: 15px; }
+  .chip:hover { border-color: var(--soft); }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .chip.best[aria-pressed="true"] { background: var(--best); border-color: var(--best); color: var(--card); }
+  .chip.worst[aria-pressed="true"] { background: var(--worst); border-color: var(--worst); color: var(--card); }
+  .go { align-self: flex-start; min-height: 50px; padding: 12px 28px; border-radius: 12px; border: 0; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 17px; }
+  .go:disabled { opacity: .4; cursor: not-allowed; }
+  .plain { align-self: flex-start; min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1.5px solid var(--line); background: transparent; font-weight: 600; font-size: 15px; }
+  button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  fieldset { border: 0; display: flex; flex-direction: column; gap: 10px; }
+  legend { font-weight: 700; font-size: 18px; margin-bottom: 10px; }
+  textarea { font: inherit; color: var(--ink); background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; padding: 12px; width: 100%; min-height: 110px; resize: vertical; }
+  .hint { font-size: 14px; color: var(--soft); }
+  .place { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
+  .scale { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; }
+  .scale .chip { padding: 0; min-height: 48px; border-radius: 10px; font-variant-numeric: tabular-nums; }
+  .ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--soft); }
+  label.q { font-weight: 700; font-size: 18px; }
+  a.plain { display: inline-flex; align-items: center; text-decoration: none; color: inherit; }
+  a.go { display: inline-flex; align-items: center; text-decoration: none; }
+  .warn { color: var(--worst); font-weight: 600; }
+  a { color: var(--accent); }
+
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+
+  @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="banner" id="banner" hidden>Preview. Nothing you tap here is saved.</div>
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+  <div class="screen" id="screen" aria-live="polite"></div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ── Settings to change before launch ─────────────────────────────── */
+  var CONFIG = {
+    endpoint: "https://vbb53auxmxs6nbtjkbswj7m6hm0ulzmn.lambda-url.us-east-1.on.aws/",        // where answers are saved. Empty = preview, nothing is saved.
+    completionUrl: "https://app.prolific.com/submissions/complete?cc=PCH9MXYS",   // the Prolific return link for this study.
+    appUrl: "https://pickclash.co/",  // where the optional "See the app" button goes.
+    perItem: 2,          // how many times one person sees each line in the rounds.
+    setSize: 4,          // lines shown per round.
+    version: "pc1"
+  };
+
+  /* ── The 16 lines under test (Yunke's list of 12/3). Type decides the place label. ── */
+  var PLACE = { dry: "Bio or status", absurd: "Story or group chat" };
+  var DARES = [
+    { id: "d1", type: "dry", text: "Do not perceive me today." },
+    { id: "d2", type: "dry", text: "I am currently a houseplant." },
+    { id: "d3", type: "dry", text: "Delete my memory of today." },
+    { id: "d4", type: "dry", text: "My brain has logged off." },
+    { id: "d5", type: "dry", text: "Letting my toaster decide everything next week." },
+    { id: "d6", type: "dry", text: "Mentally I am not here." },
+    { id: "d7", type: "dry", text: "I am going into hibernation." },
+    { id: "d8", type: "dry", text: "Turning into a wall." },
+    { id: "a1", type: "absurd", text: "Selling my phone for $50." },
+    { id: "a2", type: "absurd", text: "Heading to the Caribbean next week." },
+    { id: "a3", type: "absurd", text: "Changing my name to Greg." },
+    { id: "a4", type: "absurd", text: "Moving into a cabin in Montana." },
+    { id: "a5", type: "absurd", text: "Giving away all my furniture." },
+    { id: "a6", type: "absurd", text: "Becoming a full-time beekeeper." },
+    { id: "a7", type: "absurd", text: "Deleting all my apps and buying a flip phone." },
+    { id: "a8", type: "absurd", text: "Moving to a country with no internet." }
+  ];
+  var CHECK = { id: "check", type: "check", text: "This line checks that you are reading. Mark it as Funniest." };
+
+  /* The six parts of the app for the "most / least" question. */
+  var PARTS = [
+    { id: "odds", text: "The real odds" },
+    { id: "coins", text: "Virtual coins, no cash" },
+    { id: "friends", text: "Playing against friends I know" },
+    { id: "weekly", text: "A new result every week" },
+    { id: "sports", text: "College and pro games together" },
+    { id: "dare", text: "The dare for last place" }
+  ];
+
+  var APP_TEXT = "It is free to play. You and friends you know each pick the winners of this week’s college and pro games, using virtual coins and the real odds. There are no cash prizes. Whoever finishes last that week does a quick 24-hour online dare the group chose before the week started, like posting one quick line as their status or story.";
+
+  /*LOGIC*/
+  function shuffle(list) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  // Every line is dealt perItem times, cut into rounds of setSize, with no line twice in a round.
+  function buildRounds(ids, perItem, setSize) {
+    for (var attempt = 0; attempt < 200; attempt++) {
+      var queue = [];
+      for (var k = 0; k < perItem; k++) queue = queue.concat(shuffle(ids));
+      var extra = shuffle(ids);
+      while (queue.length % setSize) queue.push(extra.pop());
+      var rounds = [];
+      for (var i = 0; i < queue.length; i += setSize) rounds.push(queue.slice(i, i + setSize));
+      if (repair(rounds)) return rounds;
+    }
+    throw new Error("Could not build rounds");
+  }
+
+  function hasDup(set) {
+    for (var i = 0; i < set.length; i++) if (set.indexOf(set[i]) !== i) return true;
+    return false;
+  }
+
+  // Swap a repeated line with one from another round, as long as neither round ends up with a repeat.
+  function repair(rounds) {
+    for (var pass = 0; pass < 50; pass++) {
+      var bad = -1;
+      for (var r = 0; r < rounds.length; r++) if (hasDup(rounds[r])) { bad = r; break; }
+      if (bad < 0) return true;
+      var set = rounds[bad], p = -1;
+      for (var i = 0; i < set.length; i++) if (set.indexOf(set[i]) !== i) { p = i; break; }
+      var fixed = false;
+      for (var o = 0; o < rounds.length && !fixed; o++) {
+        if (o === bad) continue;
+        for (var q = 0; q < rounds[o].length && !fixed; q++) {
+          var mine = set[p], theirs = rounds[o][q];
+          if (set.indexOf(theirs) < 0 && rounds[o].indexOf(mine) < 0) {
+            set[p] = theirs; rounds[o][q] = mine; fixed = true;
+          }
+        }
+      }
+      if (!fixed) return false;
+    }
+    return false;
+  }
+
+  // One person's tally: how often each line was shown, picked funniest (best), picked weakest (worst).
+  function tally(rounds) {
+    var t = {};
+    rounds.forEach(function (r) {
+      if (r.check) return;
+      r.items.forEach(function (id) { t[id] = t[id] || { shown: 0, best: 0, worst: 0 }; t[id].shown++; });
+      if (r.best) t[r.best].best++;
+      if (r.worst) t[r.worst].worst++;
+    });
+    return t;
+  }
+
+  // "Nowhere" and "Neither" stand alone: tapping one clears the rest, tapping anything else clears it.
+  function toggleMulti(list, value, alone) {
+    var at = list.indexOf(value);
+    if (at >= 0) { list.splice(at, 1); return list; }
+    if (value === alone) { list.length = 0; list.push(value); return list; }
+    var solo = list.indexOf(alone);
+    if (solo >= 0) list.splice(solo, 1);
+    list.push(value);
+    return list;
+  }
+  /*END LOGIC*/
+
+  /* ── State ─────────────────────────────────────────────────────────── */
+  var query = new URLSearchParams(location.search);
+  var byId = {};
+  DARES.forEach(function (d) { byId[d.id] = d; });
+  byId[CHECK.id] = CHECK;
+  var partById = {};
+  PARTS.forEach(function (p) { partById[p.id] = p; });
+
+  var S;
+  function reset() {
+    S = {
+      startedAt: new Date().toISOString(),
+      t0: Date.now(),
+      marks: {},
+      about: { age: null, student: null, sports: null, played: [], punished: null },
+      app: { excite1: null, order: shuffle(PARTS.map(function (p) { return p.id; })), most: null, least: null, group: null, starter: null },
+      rounds: [],
+      r: 0,
+      wouldDo: [],
+      where: [],
+      after: { excite2: null, reason: "", idea: "" },
+      sawApp: false
+    };
+  }
+  reset();
+  function mark(name) { if (!(name in S.marks)) S.marks[name] = Date.now() - S.t0; }
+
+  function makeRounds() {
+    var ids = DARES.map(function (d) { return d.id; });
+    var rounds = buildRounds(ids, CONFIG.perItem, CONFIG.setSize).map(function (set) { return { items: set, best: null, worst: null, ms: 0 }; });
+    // one reading check, placed in the middle third
+    var others = shuffle(ids).slice(0, CONFIG.setSize - 1);
+    var check = { items: shuffle(others.concat([CHECK.id])), best: null, worst: null, ms: 0, check: true };
+    var lo = Math.floor(rounds.length / 3), hi = Math.ceil(rounds.length * 2 / 3);
+    rounds.splice(lo + Math.floor(Math.random() * (hi - lo + 1)), 0, check);
+    return rounds;
+  }
+
+  /* ── Small DOM helpers. Taps repaint in place, so a long list never jumps back to the top. ── */
+  var screen = document.getElementById("screen");
+  var bar = document.getElementById("bar");
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === "text") n.textContent = attrs[k];
+      else if (k === "onclick") n.addEventListener("click", attrs[k]);
+      else if (attrs[k] !== false && attrs[k] !== null) n.setAttribute(k, attrs[k] === true ? "" : attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+  function show(nodes, progress) {
+    screen.replaceChildren.apply(screen, nodes);
+    bar.style.width = Math.round(progress * 100) + "%";
+    window.scrollTo(0, 0);
+    var h = screen.querySelector("h1, h2");
+    if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+  }
+  function nextButton(id, label, isReady, go) {
+    var b = el("button", { type: "button", class: "go", id: id, text: label, onclick: go });
+    b.refresh = function () { b.disabled = !isReady(); };
+    b.refresh();
+    return b;
+  }
+  // One question with chips. get() returns the value, or a list when several can be picked.
+  function chips(id, legend, options, get, pick, after, extraClass) {
+    var wrap = el("div", { class: "choices" + (extraClass ? " " + extraClass : ""), role: "group" });
+    var buttons = options.map(function (o, i) {
+      var b = el("button", { type: "button", class: "chip", id: id + "-" + i, text: o.label });
+      b.addEventListener("click", function () { pick(o.value); paint(); if (after) after(); });
+      wrap.appendChild(b);
+      return b;
+    });
+    function paint() {
+      var cur = get();
+      options.forEach(function (o, i) {
+        var on = Array.isArray(cur) ? cur.indexOf(o.value) >= 0 : cur === o.value;
+        buttons[i].setAttribute("aria-pressed", String(on));
+      });
+    }
+    paint();
+    return el("fieldset", { id: id }, [el("legend", { text: legend }), wrap]);
+  }
+  function scale(id, legend, get, pick, after) {
+    var options = [];
+    for (var n = 0; n <= 10; n++) options.push({ value: n, label: String(n) });
+    var f = chips(id, legend, options, get, pick, after, "scale");
+    f.appendChild(el("div", { class: "ends", "aria-hidden": "true" }, [
+      el("span", { text: "0 = not at all" }), el("span", { text: "10 = extremely" })
+    ]));
+    return f;
+  }
+  // A list where every row has a green chip and a red chip.
+  function rows(name, ids, content, labelA, labelB, isA, isB, pickA, pickB, after) {
+    var list = el("ul", { class: "list" });
+    var built = ids.map(function (id, i) {
+      var a = el("button", { type: "button", class: "chip best", id: name + "-a-" + i, text: labelA });
+      var b = el("button", { type: "button", class: "chip worst", id: name + "-b-" + i, text: labelB });
+      var li = el("li", { class: "item" }, content(id).concat([el("div", { class: "choices", role: "group" }, [a, b])]));
+      a.addEventListener("click", function () { pickA(id); paint(); after(); });
+      b.addEventListener("click", function () { pickB(id); paint(); after(); });
+      list.appendChild(li);
+      return { id: id, li: li, a: a, b: b };
+    });
+    function paint() {
+      built.forEach(function (r) {
+        var A = isA(r.id), B = isB(r.id);
+        r.li.className = "item" + (A ? " is-best" : "") + (B ? " is-worst" : "");
+        r.a.setAttribute("aria-pressed", String(A));
+        r.b.setAttribute("aria-pressed", String(B));
+      });
+    }
+    paint();
+    return list;
+  }
+  function dareContent(id) {
+    var d = byId[id];
+    return [
+      el("span", { class: "place", text: d.type === "check" ? "Reading check" : PLACE[d.type] }),
+      el("p", { text: d.type === "check" ? d.text : "“" + d.text + "”" })
+    ];
+  }
+
+  /* ── Screens ───────────────────────────────────────────────────────── */
+  function intro() {
+    show([
+      el("h1", { text: "A short study about a new phone app" }),
+      el("p", { class: "lead", text: "It takes about six minutes. There are no right or wrong answers." }),
+      el("p", { class: "hint", text: "Your answers are anonymous. We use them only to decide how the app should work." }),
+      el("button", { type: "button", class: "go", id: "start", text: "Start", onclick: about })
+    ], 0);
+  }
+
+  function about() {
+    var a = S.about;
+    function playedAny() { return a.played.indexOf("fantasy") >= 0 || a.played.indexOf("pool") >= 0; }
+    var punished = chips("q-punished", "Did last place ever have a punishment?", [
+      { value: "yes", label: "Yes" }, { value: "no", label: "No" }
+    ], function () { return a.punished; }, function (v) { a.punished = v; }, refresh);
+    var next = nextButton("about-next", "Next", function () {
+      return a.age && a.student && a.sports && a.played.length && (!playedAny() || a.punished);
+    }, function () { mark("about"); app1(); });
+    function refresh() {
+      punished.hidden = !playedAny();
+      if (!playedAny()) a.punished = null;
+      next.refresh();
+    }
+    show([
+      el("p", { class: "step", text: "About you" }),
+      el("h2", { text: "A few quick questions first" }),
+      chips("q-age", "How old are you?", [
+        { value: "18", label: "18" }, { value: "19", label: "19" }, { value: "20", label: "20" }
+      ], function () { return a.age; }, function (v) { a.age = v; }, refresh),
+      chips("q-student", "Are you in college right now?", [
+        { value: "yes", label: "Yes" }, { value: "no", label: "No" }
+      ], function () { return a.student; }, function (v) { a.student = v; }, refresh),
+      chips("q-sports", "How closely do you follow sports?", [
+        { value: "none", label: "Not at all" }, { value: "little", label: "A little" }, { value: "lot", label: "A lot" }
+      ], function () { return a.sports; }, function (v) { a.sports = v; }, refresh),
+      chips("q-played", "In the past year, did you play any of these with friends? Tap all that fit.", [
+        { value: "fantasy", label: "A fantasy league" }, { value: "pool", label: "A bracket or pick’em pool" }, { value: "neither", label: "Neither" }
+      ], function () { return a.played; }, function (v) { toggleMulti(a.played, v, "neither"); }, refresh),
+      punished,
+      next
+    ], 0.04);
+    refresh();
+  }
+
+  function app1() {
+    var next = nextButton("app1-next", "Next", function () { return S.app.excite1 !== null; }, function () { mark("app1"); app2(); });
+    show([
+      el("p", { class: "step", text: "The app" }),
+      el("h2", { text: "Here is a new app" }),
+      el("p", { class: "scene", text: APP_TEXT }),
+      scale("q-excite1", "How excited are you to try this with your friends?",
+        function () { return S.app.excite1; }, function (v) { S.app.excite1 = v; }, next.refresh),
+      next
+    ], 0.1);
+  }
+
+  function app2() {
+    var A = S.app;
+    var next = nextButton("app2-next", "Next", function () { return A.most && A.least; }, function () { mark("app2"); app3(); });
+    show([
+      el("p", { class: "step", text: "The app" }),
+      el("h2", { text: "Which part pulls you in most? Which matters least?" }),
+      rows("part", A.order, function (id) { return [el("p", { text: partById[id].text })]; }, "Most", "Least",
+        function (id) { return A.most === id; }, function (id) { return A.least === id; },
+        function (id) { A.most = id; if (A.least === id) A.least = null; },
+        function (id) { A.least = id; if (A.most === id) A.most = null; },
+        next.refresh),
+      next
+    ], 0.16);
+  }
+
+  function app3() {
+    var A = S.app;
+    var next = nextButton("app3-next", "Next", function () { return A.group && A.starter; }, function () { mark("app3"); scene(); });
+    show([
+      el("p", { class: "step", text: "The app" }),
+      el("h2", { text: "Think of one real group chat of yours" }),
+      chips("q-group", "Would that group do this?", [
+        { value: "def", label: "Definitely" }, { value: "prob", label: "Probably" },
+        { value: "probnot", label: "Probably not" }, { value: "defnot", label: "Definitely not" }
+      ], function () { return A.group; }, function (v) { A.group = v; }, next.refresh),
+      chips("q-starter", "Who would start it?", [
+        { value: "me", label: "Me" }, { value: "friend", label: "A friend" }, { value: "nobody", label: "Nobody" }
+      ], function () { return A.starter; }, function (v) { A.starter = v; }, next.refresh),
+      next
+    ], 0.22);
+  }
+
+  function scene() {
+    if (!S.rounds.length) S.rounds = makeRounds();
+    show([
+      el("p", { class: "step", text: "The dares" }),
+      el("h2", { text: "Someone in your group finished last" }),
+      el("p", { class: "scene", text: "They must post one line for 24 hours. The group picked the line before the week started." }),
+      el("p", { class: "lead", text: "Next come " + S.rounds.length + " short rounds. Each round shows " + CONFIG.setSize + " lines. Tap the funniest one to see a friend post, and the weakest one." }),
+      el("button", { type: "button", class: "go", id: "scene-next", text: "Show me the lines", onclick: function () { mark("scene"); S.r = 0; round(); } })
+    ], 0.27);
+  }
+
+  function round() {
+    var R = S.rounds[S.r];
+    var shownAt = Date.now();
+    var next = nextButton("round-next", "Next", function () { return R.best && R.worst; }, function () {
+      R.ms += Date.now() - shownAt;
+      if (S.r + 1 < S.rounds.length) { S.r++; round(); } else { mark("rounds"); wouldDo(); }
+    });
+    show([
+      el("p", { class: "step", text: "Round " + (S.r + 1) + " of " + S.rounds.length }),
+      el("h2", { text: "Which is the funniest to see a friend post? Which is the weakest?" }),
+      rows("r", R.items, dareContent, "Funniest", "Weakest",
+        function (id) { return R.best === id; }, function (id) { return R.worst === id; },
+        function (id) { R.best = id; if (R.worst === id) R.worst = null; },
+        function (id) { R.worst = id; if (R.best === id) R.best = null; },
+        next.refresh),
+      next
+    ], 0.3 + 0.4 * (S.r / S.rounds.length));
+  }
+
+  function wouldDo() {
+    // all lines, in a new random order for each person
+    if (!S.wouldDo.length) S.wouldDo = shuffle(DARES).map(function (d) { return { id: d.id, yes: null }; });
+    var answer = {};
+    S.wouldDo.forEach(function (w) { answer[w.id] = w; });
+    var next = nextButton("would-next", "Next", function () {
+      return S.wouldDo.every(function (w) { return w.yes !== null; });
+    }, function () { mark("would"); where(); });
+    show([
+      el("p", { class: "step", text: "Your turn" }),
+      el("h2", { text: "Now imagine you finished last. Would you really post this?" }),
+      rows("w", S.wouldDo.map(function (w) { return w.id; }), dareContent, "Yes", "No way",
+        function (id) { return answer[id].yes === true; }, function (id) { return answer[id].yes === false; },
+        function (id) { answer[id].yes = true; }, function (id) { answer[id].yes = false; },
+        next.refresh),
+      next
+    ], 0.72);
+  }
+
+  function where() {
+    var next = nextButton("where-next", "Next", function () { return S.where.length > 0; }, function () { mark("where"); after(); });
+    show([
+      el("p", { class: "step", text: "One more" }),
+      el("h2", { text: "If you lost, where would you actually be willing to post a 24-hour dare?" }),
+      chips("q-where", "Tap all that fit.", [
+        { value: "ig", label: "Instagram Story" }, { value: "snap", label: "Snapchat Story" },
+        { value: "bio", label: "Profile bio or status" }, { value: "chat", label: "Our private group chat" },
+        { value: "none", label: "Nowhere" }
+      ], function () { return S.where; }, function (v) { toggleMulti(S.where, v, "none"); }, next.refresh),
+      next
+    ], 0.82);
+  }
+
+  function after() {
+    var A = S.after;
+    var next = nextButton("finish", "Finish", function () { return A.excite2 !== null && A.reason.trim().length >= 3; }, function () { mark("after"); finish(); });
+    var reason = el("textarea", { id: "reason", maxlength: "300" });
+    reason.value = A.reason;
+    reason.addEventListener("input", function () { A.reason = reason.value; next.refresh(); });
+    var idea = el("textarea", { id: "idea", maxlength: "300" });
+    idea.value = A.idea;
+    idea.addEventListener("input", function () { A.idea = idea.value; });
+    show([
+      el("p", { class: "step", text: "Last screen" }),
+      el("h2", { text: "Now that you have seen the dares" }),
+      scale("q-excite2", "How excited are you to try this with your friends?",
+        function () { return A.excite2; }, function (v) { A.excite2 = v; }, next.refresh),
+      el("label", { class: "q", for: "reason", text: "What is the main reason for your answer?" }),
+      el("p", { class: "hint", text: "One sentence is enough." }),
+      reason,
+      el("label", { class: "q", for: "idea", text: "Have a better dare?" }),
+      el("p", { class: "hint", text: "You can skip this one." }),
+      idea,
+      next
+    ], 0.9);
+  }
+
+  /* ── Saving ────────────────────────────────────────────────────────── */
+  function ids() {
+    return { pid: query.get("PROLIFIC_PID") || "", study: query.get("STUDY_ID") || "", session: query.get("SESSION_ID") || "" };
+  }
+  function payload() {
+    var check = S.rounds.filter(function (r) { return r.check; })[0];
+    var who = ids();
+    return {
+      kind: "answers",
+      version: CONFIG.version,
+      pid: who.pid, study: who.study, session: who.session,
+      startedAt: S.startedAt,
+      totalMs: Date.now() - S.t0,
+      marks: S.marks,
+      about: S.about,
+      app: S.app,
+      rounds: S.rounds,
+      checkPassed: !!check && check.best === CHECK.id,
+      wouldDo: S.wouldDo,
+      where: S.where,
+      after: { excite2: S.after.excite2, reason: S.after.reason.trim(), idea: S.after.idea.trim() },
+      screen: window.innerWidth + "x" + window.innerHeight
+    };
+  }
+
+  var saved = null;
+  function finish() {
+    saved = saved || payload();
+    if (!CONFIG.endpoint) return done();
+    show([el("h2", { text: "Saving your answers" })], 0.97);
+    fetch(CONFIG.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(saved) })
+      .then(function (res) { if (!res.ok) throw new Error("Status " + res.status); done(); })
+      .catch(function () {
+        show([
+          el("h2", { text: "Your answers did not save" }),
+          el("p", { class: "warn", text: "Check your connection, then tap Try again. Please keep this page open." }),
+          el("button", { type: "button", class: "go", id: "retry", text: "Try again", onclick: finish })
+        ], 0.97);
+      });
+  }
+
+  // The optional button at the end. The tap is the one thing in this study that people do, not say.
+  function sawApp() {
+    if (S.sawApp) return;
+    S.sawApp = true;
+    var note = document.getElementById("saw-note");
+    if (note) note.textContent = "See the app: tapped.";
+    if (!CONFIG.endpoint) return;
+    var who = ids();
+    var body = JSON.stringify({ kind: "see_app", version: CONFIG.version, pid: who.pid, study: who.study, session: who.session, at: new Date().toISOString() });
+    try { fetch(CONFIG.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: body, keepalive: true }); } catch (e) { /* the answers are already saved */ }
+  }
+
+  function done() {
+    var nodes = [
+      el("h2", { text: CONFIG.endpoint ? "Thank you. Your answers are saved." : "Thank you." }),
+      el("p", { class: "lead", text: "One optional thing before you go: you can take a look at the app." }),
+      el("a", { class: "plain", id: "see-app", href: CONFIG.appUrl, target: "_blank", rel: "noopener", text: "See the app", onclick: sawApp })
+    ];
+    if (CONFIG.completionUrl) {
+      nodes.push(el("p", { class: "lead", text: "To finish, tap the button below. It takes you back to Prolific." }));
+      nodes.push(el("a", { class: "go", id: "return", href: CONFIG.completionUrl, text: "Finish and return to Prolific" }));
+    }
+    if (!CONFIG.endpoint) nodes = nodes.concat(preview(saved));
+    show(nodes, 1);
+  }
+
+  // Preview only: show what one person's answers look like, since nothing is saved.
+  function preview(data) {
+    var t = tally(data.rounds);
+    var yesById = {};
+    data.wouldDo.forEach(function (w) { yesById[w.id] = w.yes; });
+    var list = Object.keys(t).map(function (id) {
+      return { text: byId[id].text, shown: t[id].shown, best: t[id].best, worst: t[id].worst, yes: yesById[id], score: t[id].best - t[id].worst };
+    }).sort(function (a, b) { return b.score - a.score || b.best - a.best; });
+    var table = el("table", {}, [
+      el("thead", {}, [el("tr", {}, [
+        el("th", { scope: "col", text: "Line" }), el("th", { scope: "col", text: "Shown" }),
+        el("th", { scope: "col", text: "Funniest" }), el("th", { scope: "col", text: "Weakest" }),
+        el("th", { scope: "col", text: "Would post" })
+      ])]),
+      el("tbody", {}, list.map(function (r) {
+        return el("tr", {}, [
+          el("td", { text: r.text }), el("td", { text: String(r.shown) }),
+          el("td", { text: String(r.best) }), el("td", { text: String(r.worst) }),
+          el("td", { text: r.yes ? "Yes" : "No" })
+        ]);
+      }))
+    ]);
+    var secs = Math.round(data.totalMs / 1000);
+    var whereNames = { ig: "Instagram Story", snap: "Snapchat Story", bio: "bio or status", chat: "group chat", none: "nowhere" };
+    return [
+      el("p", { class: "step", text: "Preview only" }),
+      el("p", { class: "lead", text: "Nothing was saved. This is what one person’s answers look like. In the real study, answers from 100 students are added up." }),
+      el("p", { class: "hint", text: "Time: " + Math.floor(secs / 60) + " min " + (secs % 60) + " s. Excitement: " + data.app.excite1 + " before the dares, " + data.after.excite2 + " after. Biggest pull: " + partById[data.app.most].text + ". Least: " + partById[data.app.least].text + "." }),
+      el("p", { class: "hint", text: "Would post in: " + data.where.map(function (w) { return whereNames[w]; }).join(", ") + ". Reading check: " + (data.checkPassed ? "passed" : "missed") + "." }),
+      el("p", { class: "hint", id: "saw-note", text: "See the app: not tapped." }),
+      el("div", { class: "tablewrap" }, [table]),
+      el("button", { type: "button", class: "plain", id: "again", text: "Start over", onclick: function () { reset(); saved = null; intro(); } })
+    ];
+  }
+
+  /* ── Start ─────────────────────────────────────────────────────────── */
+  if (!CONFIG.endpoint) document.getElementById("banner").hidden = false;
+  // Test hook: ?peek=<screen> jumps to one screen with sample answers filled in.
+  var peek = query.get("peek");
+  if (peek) {
+    S.about = { age: "19", student: "yes", sports: "lot", played: ["fantasy"], punished: "yes" };
+    S.app.excite1 = 7; S.app.most = S.app.order[1]; S.app.least = S.app.order[4]; S.app.group = "prob"; S.app.starter = "me";
+    S.rounds = makeRounds();
+    S.rounds[0].best = S.rounds[0].items[1]; S.rounds[0].worst = S.rounds[0].items[3];
+    if (peek === "done") {
+      S.rounds.forEach(function (r) { r.best = r.items[0]; r.worst = r.items[1]; });
+      S.wouldDo = shuffle(DARES).map(function (d, i) { return { id: d.id, yes: i % 3 !== 0 }; });
+      S.where = ["ig", "chat"]; S.after = { excite2: 8, reason: "The dares are funny.", idea: "" };
+    }
+    if (peek === "where") S.where = ["snap", "chat"];
+    if (peek === "after") S.after.excite2 = 8;
+    ({ about: about, app1: app1, app2: app2, app3: app3, scene: scene, round: round, would: wouldDo, where: where, after: after, done: finish }[peek] || intro)();
+  } else intro();
+})();
+</script>
+</body>
+</html>
