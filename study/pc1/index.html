@@ -110,25 +110,33 @@
     version: "pc1"
   };
 
-  /* ── The 16 lines under test (Yunke's list of 12/3). Type decides the place label. ── */
-  var PLACE = { dry: "Bio or status", absurd: "Story or group chat" };
+  /* ── The 16 lines under test (Yunke's list of 12/5, kept in dares-2026-12-05.md).
+        Type decides the place label. The list's kind tags are for analysis only and are not in this page. ── */
+  var LIST = "dares-2026-12-05";
+  var PLACE = { dry: "Bio, status or story", absurd: "Story or group chat" };
   var DARES = [
     { id: "d1", type: "dry", text: "Do not perceive me today." },
-    { id: "d2", type: "dry", text: "I am currently a houseplant." },
-    { id: "d3", type: "dry", text: "Delete my memory of today." },
-    { id: "d4", type: "dry", text: "My brain has logged off." },
-    { id: "d5", type: "dry", text: "Letting my toaster decide everything next week." },
-    { id: "d6", type: "dry", text: "Mentally I am not here." },
-    { id: "d7", type: "dry", text: "I am going into hibernation." },
-    { id: "d8", type: "dry", text: "Turning into a wall." },
+    { id: "d2", type: "dry", text: "Do not wave at me if you see me." },
+    { id: "d3", type: "dry", text: "Pretend we have never met." },
+    { id: "d4", type: "dry", text: "Do not ask me how I am." },
+    { id: "d5", type: "dry", text: "I am leaving everyone on read today." },
+    { id: "d6", type: "dry", text: "I will not be responding to my name today." },
+    { id: "d7", type: "dry", text: "Do not speak to me unless it is an emergency." },
+    { id: "d8", type: "dry", text: "Nobody tell me to have a good day." },
     { id: "a1", type: "absurd", text: "Selling my phone for $50." },
-    { id: "a2", type: "absurd", text: "Heading to the Caribbean next week." },
-    { id: "a3", type: "absurd", text: "Changing my name to Greg." },
-    { id: "a4", type: "absurd", text: "Moving into a cabin in Montana." },
-    { id: "a5", type: "absurd", text: "Giving away all my furniture." },
-    { id: "a6", type: "absurd", text: "Becoming a full-time beekeeper." },
-    { id: "a7", type: "absurd", text: "Deleting all my apps and buying a flip phone." },
-    { id: "a8", type: "absurd", text: "Moving to a country with no internet." }
+    { id: "a2", type: "absurd", text: "Dropping out and getting my commercial truck license." },
+    { id: "a3", type: "absurd", text: "Switching to cash only starting tomorrow." },
+    { id: "a4", type: "absurd", text: "Buying a $20 flip phone tomorrow." },
+    { id: "a5", type: "absurd", text: "Anyone have a spare mattress I can sleep on for a few months?" },
+    { id: "a6", type: "absurd", text: "Deleting all my social accounts at midnight so text me if you need me." },
+    { id: "a7", type: "absurd", text: "Anyone know how to legally change your first name?" },
+    { id: "a8", type: "absurd", text: "First person to reply gets my TV for free." }
+  ];
+  // The mix of every round: one dry line that opens with "Do not", one other dry line, two absurd lines.
+  var MIX = [
+    { take: 1, has: function (d) { return d.type === "dry" && /^Do not\b/.test(d.text); } },
+    { take: 1, has: function (d) { return d.type === "dry" && !/^Do not\b/.test(d.text); } },
+    { take: 2, has: function (d) { return d.type === "absurd"; } }
   ];
   var CHECK = { id: "check", type: "check", text: "This line checks that you are reading. Mark it as Funniest." };
 
@@ -196,6 +204,44 @@
     return false;
   }
 
+  // Rounds with a fixed mix: every round takes group.take lines from each group. Each line is dealt
+  // perItem times and never twice in one round. Of up to 500 tries, the one where the fewest pairs of lines
+  // meet twice is kept. Returns null when the groups do not divide into whole rounds.
+  function buildMixedRounds(groups, perItem) {
+    var count = null, g, r;
+    for (g = 0; g < groups.length; g++) {
+      var slots = groups[g].ids.length * perItem;
+      if (!slots || slots % groups[g].take) return null;
+      if (count === null) count = slots / groups[g].take;
+      else if (count !== slots / groups[g].take) return null;
+    }
+    var best = null, fewest = Infinity;
+    for (var attempt = 0; attempt < 500 && fewest > 0; attempt++) {
+      var rounds = [];
+      for (r = 0; r < count; r++) rounds.push([]);
+      for (g = 0; g < groups.length; g++) {
+        var part = buildRounds(groups[g].ids, perItem, groups[g].take);
+        for (r = 0; r < count; r++) rounds[r] = rounds[r].concat(part[r]);
+      }
+      var repeats = pairRepeats(rounds);
+      if (repeats < fewest) { fewest = repeats; best = rounds; }
+    }
+    return best;
+  }
+
+  // How many pairs of lines sit together in more than one round.
+  function pairRepeats(rounds) {
+    var seen = {}, repeats = 0;
+    rounds.forEach(function (set) {
+      for (var i = 0; i < set.length; i++) for (var j = i + 1; j < set.length; j++) {
+        var key = set[i] < set[j] ? set[i] + "|" + set[j] : set[j] + "|" + set[i];
+        if (seen[key]) repeats++;
+        seen[key] = true;
+      }
+    });
+    return repeats;
+  }
+
   // One person's tally: how often each line was shown, picked funniest (best), picked weakest (worst).
   function tally(rounds) {
     var t = {};
@@ -250,9 +296,16 @@
 
   function makeRounds() {
     var ids = DARES.map(function (d) { return d.id; });
-    var rounds = buildRounds(ids, CONFIG.perItem, CONFIG.setSize).map(function (set) { return { items: set, best: null, worst: null, ms: 0 }; });
-    // one reading check, placed in the middle third
-    var others = shuffle(ids).slice(0, CONFIG.setSize - 1);
+    var groups = MIX.map(function (m) {
+      return { take: m.take, ids: DARES.filter(m.has).map(function (d) { return d.id; }) };
+    });
+    // The fixed mix when the list fits it; plain random rounds when it does not.
+    var mixed = CONFIG.setSize === 4 ? buildMixedRounds(groups, CONFIG.perItem) : null;
+    var sets = mixed || buildRounds(ids, CONFIG.perItem, CONFIG.setSize);
+    var rounds = sets.map(function (set) { return { items: shuffle(set), best: null, worst: null, ms: 0 }; });
+    // One reading check, placed in the middle third. With the fixed mix it takes one line from each
+    // group, so two "Do not" lines never meet there either.
+    var others = mixed ? groups.map(function (g) { return shuffle(g.ids)[0]; }) : shuffle(ids).slice(0, CONFIG.setSize - 1);
     var check = { items: shuffle(others.concat([CHECK.id])), best: null, worst: null, ms: 0, check: true };
     var lo = Math.floor(rounds.length / 3), hi = Math.ceil(rounds.length * 2 / 3);
     rounds.splice(lo + Math.floor(Math.random() * (hi - lo + 1)), 0, check);
@@ -536,6 +589,7 @@
     return {
       kind: "answers",
       version: CONFIG.version,
+      list: LIST,
       pid: who.pid, study: who.study, session: who.session,
       startedAt: S.startedAt,
       totalMs: Date.now() - S.t0,
