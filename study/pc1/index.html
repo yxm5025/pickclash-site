@@ -235,7 +235,8 @@
       t0: Date.now(),
       marks: {},
       about: { age: null, student: null, sports: null, played: [], punished: null },
-      app: { excite1: null, order: shuffle(PARTS.map(function (p) { return p.id; })), most: null, least: null, group: null, starter: null },
+      app: { excite1: null, order: shuffle(PARTS.map(function (p) { return p.id; })), most: null, least: null, group: null, starter: null,
+             mode: null, modeOrder: shuffle(["group", "one"]) },
       rounds: [],
       r: 0,
       wouldDo: [],
@@ -417,7 +418,11 @@
 
   function app3() {
     var A = S.app;
-    var next = nextButton("app3-next", "Next", function () { return A.group && A.starter; }, function () { mark("app3"); scene(); });
+    var next = nextButton("app3-next", "Next", function () { return A.group && A.starter && A.mode; }, function () { mark("app3"); scene(); });
+    // "With a group" and "1 on 1" swap places from person to person; the other two always come last.
+    var modeLabel = { group: "With a group", one: "1 on 1" };
+    var modes = A.modeOrder.map(function (v) { return { value: v, label: modeLabel[v] }; })
+      .concat([{ value: "either", label: "Either one" }, { value: "neither", label: "Neither" }]);
     show([
       el("p", { class: "step", text: "The app" }),
       el("h2", { text: "Think of one real group chat of yours" }),
@@ -428,6 +433,8 @@
       chips("q-starter", "Who would start it?", [
         { value: "me", label: "Me" }, { value: "friend", label: "A friend" }, { value: "nobody", label: "Nobody" }
       ], function () { return A.starter; }, function (v) { A.starter = v; }, next.refresh),
+      chips("q-mode", "This can be played two ways: with a group, where last place does the dare, or 1 on 1 against one friend, where the loser does the dare. Which would you rather play?",
+        modes, function () { return A.mode; }, function (v) { A.mode = v; }, next.refresh),
       next
     ], 0.22);
   }
@@ -627,7 +634,7 @@
   var peek = query.get("peek");
   if (peek) {
     S.about = { age: "19", student: "yes", sports: "lot", played: ["fantasy"], punished: "yes" };
-    S.app.excite1 = 7; S.app.most = S.app.order[1]; S.app.least = S.app.order[4]; S.app.group = "prob"; S.app.starter = "me";
+    S.app.excite1 = 7; S.app.most = S.app.order[1]; S.app.least = S.app.order[4]; S.app.group = "prob"; S.app.starter = "me"; S.app.mode = "either";
     S.rounds = makeRounds();
     S.rounds[0].best = S.rounds[0].items[1]; S.rounds[0].worst = S.rounds[0].items[3];
     if (peek === "done") {
