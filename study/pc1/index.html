@@ -110,25 +110,25 @@
     version: "pc1"
   };
 
-  /* ── The 16 lines under test (Yunke's list of 12/7, kept in dares-2026-12-07.md).
+  /* ── The 16 lines under test (Yunke's second list of 12/7, kept in dares-2026-12-07b.md).
         Type decides the place label. The list's kind tags are for analysis only and are not in this page. ── */
-  var LIST = "dares-2026-12-07";
+  var LIST = "dares-2026-12-07b";
   var PLACE = { dry: "Bio or status", absurd: "Story or group chat" };
   var DARES = [
     { id: "d1", type: "dry", text: "Do not perceive me today." },
-    { id: "d2", type: "dry", text: "Do not wave at me if you see me." },
+    { id: "d2", type: "dry", text: "Pretend we have never met." },
     { id: "d3", type: "dry", text: "Nobody tell me to have a good day." },
-    { id: "d4", type: "dry", text: "Stop sending me videos I will not watch." },
+    { id: "d4", type: "dry", text: "I am leaving everyone on read today." },
     { id: "d5", type: "dry", text: "Not talking about last night." },
-    { id: "d6", type: "dry", text: "Starting over as a new person Monday." },
-    { id: "d7", type: "dry", text: "Going to bed at 7pm every night." },
-    { id: "d8", type: "dry", text: "Only drinking room temperature water today." },
+    { id: "d6", type: "dry", text: "I am not explaining myself today." },
+    { id: "d7", type: "dry", text: "Giving up music for the whole week." },
+    { id: "d8", type: "dry", text: "Deleting my alarm and waking up whenever." },
     { id: "a1", type: "absurd", text: "Trading my phone for a good bike today." },
     { id: "a2", type: "absurd", text: "First person to reply gets my TV." },
-    { id: "a3", type: "absurd", text: "Getting a new phone number tomorrow morning." },
+    { id: "a3", type: "absurd", text: "Turning off my phone until next Monday." },
     { id: "a4", type: "absurd", text: "Deleting all my socials at midnight so text me." },
     { id: "a5", type: "absurd", text: "Anyone know how long it takes to get a commercial truck license?" },
-    { id: "a6", type: "absurd", text: "Anyone know how to legally change your first name?" },
+    { id: "a6", type: "absurd", text: "Thinking about legally changing my first name." },
     { id: "a7", type: "absurd", text: "Anyone have a metal detector I can borrow tonight?" },
     { id: "a8", type: "absurd", text: "Looking for a quiet basement to practice the drums." }
   ];
@@ -137,8 +137,9 @@
     { take: 2, has: function (d) { return d.type === "dry"; } },
     { take: 2, has: function (d) { return d.type === "absurd"; } }
   ];
-  // Lines that open with the same words here never share a round: at most one "Do not" line per round.
-  var APART = [/^Do not\b/];
+  // Lines that open with the same words here never share a round: at most one "Anyone" line per round,
+  // and at most one "Do not" line (this list has only one, so that rule rests).
+  var APART = [/^Anyone\b/, /^Do not\b/];
   var CHECK = { id: "check", type: "check", text: "This line checks that you are reading. Mark it as Funniest." };
 
   /* The six parts of the app for the "most / least" question. */
@@ -315,7 +316,7 @@
     var sets = mixed || buildRounds(ids, CONFIG.perItem, CONFIG.setSize);
     var rounds = sets.map(function (set) { return { items: shuffle(set), best: null, worst: null, ms: 0 }; });
     // One reading check, placed in the middle third. With the fixed mix its three real lines hold both
-    // types (one line from each group, the third from either), and two "Do not" lines never meet there.
+    // types (one line from each group, the third from either), and two APART lines never meet there.
     var others = shuffle(ids).slice(0, CONFIG.setSize - 1);
     if (mixed) {
       do {
