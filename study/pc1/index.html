@@ -152,7 +152,7 @@
     { id: "dare", text: "The dare for last place" }
   ];
 
-  var APP_TEXT = "It is free to play. You and friends you know each pick the winners of this week’s college and pro games, using virtual coins and the real odds. There are no cash prizes. Whoever finishes last that week does a quick 24-hour online dare the group chose before the week started, like posting one quick line as their status or story.";
+  var APP_TEXT = "It is free to play. You and friends you know each pick the winners of this week’s college and pro games, using virtual coins and the real odds. There are no cash prizes. Whoever finishes last that week does a quick 24-hour online dare, like posting one quick line as their status or story. The app sets the dare, and everyone sees it before the week starts.";
 
   /*LOGIC*/
   function shuffle(list) {
@@ -516,7 +516,7 @@
     show([
       el("p", { class: "step", text: "The dares" }),
       el("h2", { text: "Someone in your group finished last" }),
-      el("p", { class: "scene", text: "They must post one line for 24 hours. The group picked the line before the week started." }),
+      el("p", { class: "scene", text: "They must post one line for 24 hours. The app set the line, and everyone saw it before the week started." }),
       el("p", { class: "lead", text: "Next come " + S.rounds.length + " short rounds. Each round shows " + CONFIG.setSize + " lines. Tap the funniest one to see a friend post, and the weakest one." }),
       el("button", { type: "button", class: "go", id: "scene-next", text: "Show me the lines", onclick: function () { mark("scene"); S.r = 0; round(); } })
     ], 0.27);
