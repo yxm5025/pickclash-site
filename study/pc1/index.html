@@ -110,34 +110,35 @@
     version: "pc1"
   };
 
-  /* ── The 16 lines under test (Yunke's list of 12/5, kept in dares-2026-12-05.md).
+  /* ── The 16 lines under test (Yunke's list of 12/7, kept in dares-2026-12-07.md).
         Type decides the place label. The list's kind tags are for analysis only and are not in this page. ── */
-  var LIST = "dares-2026-12-05";
-  var PLACE = { dry: "Bio, status or story", absurd: "Story or group chat" };
+  var LIST = "dares-2026-12-07";
+  var PLACE = { dry: "Bio or status", absurd: "Story or group chat" };
   var DARES = [
     { id: "d1", type: "dry", text: "Do not perceive me today." },
     { id: "d2", type: "dry", text: "Do not wave at me if you see me." },
-    { id: "d3", type: "dry", text: "Pretend we have never met." },
-    { id: "d4", type: "dry", text: "Do not ask me how I am." },
-    { id: "d5", type: "dry", text: "I am leaving everyone on read today." },
-    { id: "d6", type: "dry", text: "I will not be responding to my name today." },
-    { id: "d7", type: "dry", text: "Do not speak to me unless it is an emergency." },
-    { id: "d8", type: "dry", text: "Nobody tell me to have a good day." },
-    { id: "a1", type: "absurd", text: "Selling my phone for $50." },
-    { id: "a2", type: "absurd", text: "Dropping out and getting my commercial truck license." },
-    { id: "a3", type: "absurd", text: "Switching to cash only starting tomorrow." },
-    { id: "a4", type: "absurd", text: "Buying a $20 flip phone tomorrow." },
-    { id: "a5", type: "absurd", text: "Anyone have a spare mattress I can sleep on for a few months?" },
-    { id: "a6", type: "absurd", text: "Deleting all my social accounts at midnight so text me if you need me." },
-    { id: "a7", type: "absurd", text: "Anyone know how to legally change your first name?" },
-    { id: "a8", type: "absurd", text: "First person to reply gets my TV for free." }
+    { id: "d3", type: "dry", text: "Nobody tell me to have a good day." },
+    { id: "d4", type: "dry", text: "Stop sending me videos I will not watch." },
+    { id: "d5", type: "dry", text: "Not talking about last night." },
+    { id: "d6", type: "dry", text: "Starting over as a new person Monday." },
+    { id: "d7", type: "dry", text: "Going to bed at 7pm every night." },
+    { id: "d8", type: "dry", text: "Only drinking room temperature water today." },
+    { id: "a1", type: "absurd", text: "Trading my phone for a good bike today." },
+    { id: "a2", type: "absurd", text: "First person to reply gets my TV." },
+    { id: "a3", type: "absurd", text: "Getting a new phone number tomorrow morning." },
+    { id: "a4", type: "absurd", text: "Deleting all my socials at midnight so text me." },
+    { id: "a5", type: "absurd", text: "Anyone know how long it takes to get a commercial truck license?" },
+    { id: "a6", type: "absurd", text: "Anyone know how to legally change your first name?" },
+    { id: "a7", type: "absurd", text: "Anyone have a metal detector I can borrow tonight?" },
+    { id: "a8", type: "absurd", text: "Looking for a quiet basement to practice the drums." }
   ];
-  // The mix of every round: one dry line that opens with "Do not", one other dry line, two absurd lines.
+  // The mix of every round: two dry lines and two absurd lines.
   var MIX = [
-    { take: 1, has: function (d) { return d.type === "dry" && /^Do not\b/.test(d.text); } },
-    { take: 1, has: function (d) { return d.type === "dry" && !/^Do not\b/.test(d.text); } },
+    { take: 2, has: function (d) { return d.type === "dry"; } },
     { take: 2, has: function (d) { return d.type === "absurd"; } }
   ];
+  // Lines that open with the same words here never share a round: at most one "Do not" line per round.
+  var APART = [/^Do not\b/];
   var CHECK = { id: "check", type: "check", text: "This line checks that you are reading. Mark it as Funniest." };
 
   /* The six parts of the app for the "most / least" question. */
@@ -205,9 +206,10 @@
   }
 
   // Rounds with a fixed mix: every round takes group.take lines from each group. Each line is dealt
-  // perItem times and never twice in one round. Of up to 500 tries, the one where the fewest pairs of lines
-  // meet twice is kept. Returns null when the groups do not divide into whole rounds.
-  function buildMixedRounds(groups, perItem) {
+  // perItem times and never twice in one round. A try with a round that bad() refuses is thrown away.
+  // Of up to 500 tries, the one where the fewest pairs of lines meet twice is kept. Returns null when
+  // the groups do not divide into whole rounds, or when no try passes bad().
+  function buildMixedRounds(groups, perItem, bad) {
     var count = null, g, r;
     for (g = 0; g < groups.length; g++) {
       var slots = groups[g].ids.length * perItem;
@@ -223,6 +225,7 @@
         var part = buildRounds(groups[g].ids, perItem, groups[g].take);
         for (r = 0; r < count; r++) rounds[r] = rounds[r].concat(part[r]);
       }
+      if (bad && rounds.some(bad)) continue;
       var repeats = pairRepeats(rounds);
       if (repeats < fewest) { fewest = repeats; best = rounds; }
     }
@@ -296,16 +299,31 @@
 
   function makeRounds() {
     var ids = DARES.map(function (d) { return d.id; });
+    var text = {};
+    DARES.forEach(function (d) { text[d.id] = d.text; });
+    // True when two lines of one round open with the same words from APART.
+    function meet(set) {
+      return APART.some(function (re) {
+        return set.filter(function (id) { return re.test(text[id] || ""); }).length > 1;
+      });
+    }
     var groups = MIX.map(function (m) {
       return { take: m.take, ids: DARES.filter(m.has).map(function (d) { return d.id; }) };
     });
     // The fixed mix when the list fits it; plain random rounds when it does not.
-    var mixed = CONFIG.setSize === 4 ? buildMixedRounds(groups, CONFIG.perItem) : null;
+    var mixed = CONFIG.setSize === 4 ? buildMixedRounds(groups, CONFIG.perItem, meet) : null;
     var sets = mixed || buildRounds(ids, CONFIG.perItem, CONFIG.setSize);
     var rounds = sets.map(function (set) { return { items: shuffle(set), best: null, worst: null, ms: 0 }; });
-    // One reading check, placed in the middle third. With the fixed mix it takes one line from each
-    // group, so two "Do not" lines never meet there either.
-    var others = mixed ? groups.map(function (g) { return shuffle(g.ids)[0]; }) : shuffle(ids).slice(0, CONFIG.setSize - 1);
+    // One reading check, placed in the middle third. With the fixed mix its three real lines hold both
+    // types (one line from each group, the third from either), and two "Do not" lines never meet there.
+    var others = shuffle(ids).slice(0, CONFIG.setSize - 1);
+    if (mixed) {
+      do {
+        others = groups.map(function (g) { return shuffle(g.ids)[0]; });
+        var rest = shuffle(ids.filter(function (id) { return others.indexOf(id) < 0; }));
+        others = others.concat(rest.slice(0, Math.max(0, CONFIG.setSize - 1 - others.length)));
+      } while (meet(others));
+    }
     var check = { items: shuffle(others.concat([CHECK.id])), best: null, worst: null, ms: 0, check: true };
     var lo = Math.floor(rounds.length / 3), hi = Math.ceil(rounds.length * 2 / 3);
     rounds.splice(lo + Math.floor(Math.random() * (hi - lo + 1)), 0, check);
