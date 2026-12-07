@@ -152,6 +152,9 @@
     { id: "dare", text: "The dare for last place" }
   ];
 
+  /* Who could set the week's dare, for the last question. */
+  var SETTER = { app: "The app", winner: "Last week’s winner", loser: "Last week’s loser" };
+
   var APP_TEXT = "It is free to play. You and friends you know each pick the winners of this week’s college and pro games, using virtual coins and the real odds. There are no cash prizes. Whoever finishes last that week does a quick 24-hour online dare, like posting one quick line as their status or story. The app sets the dare, and everyone sees it before the week starts.";
 
   /*LOGIC*/
@@ -291,7 +294,7 @@
       r: 0,
       wouldDo: [],
       where: [],
-      after: { excite2: null, reason: "", idea: "" },
+      after: { excite2: null, reason: "", idea: "", setter: null, setterOrder: shuffle(["app", "winner", "loser"]) },
       sawApp: false
     };
   }
@@ -576,7 +579,9 @@
 
   function after() {
     var A = S.after;
-    var next = nextButton("finish", "Finish", function () { return A.excite2 !== null && A.reason.trim().length >= 3; }, function () { mark("after"); finish(); });
+    var next = nextButton("finish", "Finish", function () { return A.excite2 !== null && A.reason.trim().length >= 3 && A.setter; }, function () { mark("after"); finish(); });
+    // The three answers come in a new order for each person; the order shown is saved with the answer.
+    var setters = A.setterOrder.map(function (v) { return { value: v, label: SETTER[v] }; });
     var reason = el("textarea", { id: "reason", maxlength: "300" });
     reason.value = A.reason;
     reason.addEventListener("input", function () { A.reason = reason.value; next.refresh(); });
@@ -591,6 +596,8 @@
       el("label", { class: "q", for: "reason", text: "What is the main reason for your answer?" }),
       el("p", { class: "hint", text: "One sentence is enough." }),
       reason,
+      chips("q-setter", "The dare is set before the week starts, and whoever loses does it. If a person sets it, they pick from the app’s list. Who should set it?",
+        setters, function () { return A.setter; }, function (v) { A.setter = v; }, next.refresh),
       el("label", { class: "q", for: "idea", text: "Have a better dare?" }),
       el("p", { class: "hint", text: "You can skip this one." }),
       idea,
@@ -619,7 +626,7 @@
       checkPassed: !!check && check.best === CHECK.id,
       wouldDo: S.wouldDo,
       where: S.where,
-      after: { excite2: S.after.excite2, reason: S.after.reason.trim(), idea: S.after.idea.trim() },
+      after: { excite2: S.after.excite2, reason: S.after.reason.trim(), idea: S.after.idea.trim(), setter: S.after.setter, setterOrder: S.after.setterOrder },
       screen: window.innerWidth + "x" + window.innerHeight
     };
   }
@@ -694,7 +701,7 @@
       el("p", { class: "step", text: "Preview only" }),
       el("p", { class: "lead", text: "Nothing was saved. This is what one person’s answers look like. In the real study, answers from 100 students are added up." }),
       el("p", { class: "hint", text: "Time: " + Math.floor(secs / 60) + " min " + (secs % 60) + " s. Excitement: " + data.app.excite1 + " before the dares, " + data.after.excite2 + " after. Biggest pull: " + partById[data.app.most].text + ". Least: " + partById[data.app.least].text + "." }),
-      el("p", { class: "hint", text: "Would post in: " + data.where.map(function (w) { return whereNames[w]; }).join(", ") + ". Reading check: " + (data.checkPassed ? "passed" : "missed") + "." }),
+      el("p", { class: "hint", text: "Would post in: " + data.where.map(function (w) { return whereNames[w]; }).join(", ") + ". Reading check: " + (data.checkPassed ? "passed" : "missed") + ". Who should set the dare: " + SETTER[data.after.setter] + "." }),
       el("p", { class: "hint", id: "saw-note", text: "See the app: not tapped." }),
       el("div", { class: "tablewrap" }, [table]),
       el("button", { type: "button", class: "plain", id: "again", text: "Start over", onclick: function () { reset(); saved = null; intro(); } })
@@ -713,7 +720,7 @@
     if (peek === "done") {
       S.rounds.forEach(function (r) { r.best = r.items[0]; r.worst = r.items[1]; });
       S.wouldDo = shuffle(DARES).map(function (d, i) { return { id: d.id, yes: i % 3 !== 0 }; });
-      S.where = ["ig", "chat"]; S.after = { excite2: 8, reason: "The dares are funny.", idea: "" };
+      S.where = ["ig", "chat"]; S.after = { excite2: 8, reason: "The dares are funny.", idea: "", setter: "winner", setterOrder: ["app", "winner", "loser"] };
     }
     if (peek === "where") S.where = ["snap", "chat"];
     if (peek === "after") S.after.excite2 = 8;
