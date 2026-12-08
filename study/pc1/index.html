@@ -7,7 +7,7 @@
 <title>A short study</title>
 <style>
   /* Layout: one narrow column, one question per screen, progress on top.
-     Green always means Funniest / Most / Yes, red always means Weakest / Least / No. Blue is the only accent. */
+     Green always means Most fun / Most / Yes, red always means Least fun / Least / No. Blue is the only accent. */
   :root {
     --paper: #F3F4F7; --card: #FFFFFF; --ink: #15171C; --soft: #565B66; --line: #D5D8DF;
     --accent: #2B55E0; --on-accent: #FFFFFF;
@@ -140,22 +140,25 @@
   // Lines that open with the same words here never share a round: at most one "Anyone" line per round,
   // and at most one "Do not" line (this list has only one, so that rule rests).
   var APART = [/^Anyone\b/, /^Do not\b/];
-  var CHECK = { id: "check", type: "check", text: "This line checks that you are reading. Mark it as Funniest." };
+  var CHECK = { id: "check", type: "check", text: "This line checks that you are reading. Mark it as Most fun." };
 
-  /* The six parts of the app for the "most / least" question. */
+  /* The four parts of the app for the "most / least" question: two about the picks, two about the social game. */
   var PARTS = [
-    { id: "odds", text: "The real odds" },
-    { id: "coins", text: "Virtual coins, no cash" },
-    { id: "friends", text: "Playing against friends I know" },
-    { id: "weekly", text: "A new result every week" },
-    { id: "sports", text: "College and pro games together" },
+    { id: "odds", text: "Picking games at the real odds" },
+    { id: "coins", text: "Free to play with virtual coins" },
+    { id: "friends", text: "Playing against my friends" },
     { id: "dare", text: "The dare for last place" }
   ];
 
   /* Who could set the week's dare, for the last question. */
-  var SETTER = { app: "The app", winner: "Last week’s winner", loser: "Last week’s loser" };
+  var SETTER = {
+    app: "The app sets the same dare for every group.",
+    winner: "This week’s winner picks it from the app’s list for your group.",
+    loser: "This week’s loser picks it from the app’s list for your group."
+  };
+  var SETTER_SHORT = { app: "the app", winner: "this week’s winner", loser: "this week’s loser" };
 
-  var APP_TEXT = "It is free to play. You and friends you know each pick the winners of this week’s college and pro games, using virtual coins and the real odds. There are no cash prizes. Whoever finishes last that week does a quick 24-hour online dare, like posting one quick line as their status or story. The app sets the dare, and everyone sees it before the week starts.";
+  var APP_TEXT = "It is free to play. Each week, you and your friends pick winners in college and pro games. You play with virtual coins at the real odds, and there are no cash prizes. Whoever finishes last that week does a quick 24-hour online dare, like posting one quick line as their status or story. Everyone sees the dare before the week starts.";
 
   /*LOGIC*/
   function shuffle(list) {
@@ -249,7 +252,7 @@
     return repeats;
   }
 
-  // One person's tally: how often each line was shown, picked funniest (best), picked weakest (worst).
+  // One person's tally: how often each line was shown, picked most fun (best), picked least fun (worst).
   function tally(rounds) {
     var t = {};
     rounds.forEach(function (r) {
@@ -519,8 +522,9 @@
     show([
       el("p", { class: "step", text: "The dares" }),
       el("h2", { text: "Someone in your group finished last" }),
-      el("p", { class: "scene", text: "They must post one line for 24 hours. The app set the line, and everyone saw it before the week started." }),
-      el("p", { class: "lead", text: "Next come " + S.rounds.length + " short rounds. Each round shows " + CONFIG.setSize + " lines. Tap the funniest one to see a friend post, and the weakest one." }),
+      el("p", { class: "scene", text: "They must post one line for 24 hours. Everyone saw the line before the week started." }),
+      el("p", { class: "lead", text: "Next come " + S.rounds.length + " short rounds. Each round shows " + CONFIG.setSize + " lines. Tap the one that is the most fun to see a friend post, and the one that is the least fun." }),
+      el("p", { class: "lead", text: "The small label above a line shows where it would be posted. Each line comes up more than once, next to different lines. That is on purpose." }),
       el("button", { type: "button", class: "go", id: "scene-next", text: "Show me the lines", onclick: function () { mark("scene"); S.r = 0; round(); } })
     ], 0.27);
   }
@@ -534,8 +538,8 @@
     });
     show([
       el("p", { class: "step", text: "Round " + (S.r + 1) + " of " + S.rounds.length }),
-      el("h2", { text: "Which is the funniest to see a friend post? Which is the weakest?" }),
-      rows("r", R.items, dareContent, "Funniest", "Weakest",
+      el("h2", { text: "Which is the most fun to see a friend post? Which is the least?" }),
+      rows("r", R.items, dareContent, "Most fun", "Least fun",
         function (id) { return R.best === id; }, function (id) { return R.worst === id; },
         function (id) { R.best = id; if (R.worst === id) R.worst = null; },
         function (id) { R.worst = id; if (R.best === id) R.best = null; },
@@ -596,10 +600,9 @@
       el("label", { class: "q", for: "reason", text: "What is the main reason for your answer?" }),
       el("p", { class: "hint", text: "One sentence is enough." }),
       reason,
-      chips("q-setter", "The dare is set before the week starts, and whoever loses does it. If a person sets it, they pick from the app’s list. Who should set it?",
+      chips("q-setter", "Who should set next week’s dare? Whoever loses next week has to do it, even if they picked it.",
         setters, function () { return A.setter; }, function (v) { A.setter = v; }, next.refresh),
       el("label", { class: "q", for: "idea", text: "Have a better dare?" }),
-      el("p", { class: "hint", text: "You can skip this one." }),
       idea,
       next
     ], 0.9);
@@ -663,7 +666,8 @@
     var nodes = [
       el("h2", { text: CONFIG.endpoint ? "Thank you. Your answers are saved." : "Thank you." }),
       el("p", { class: "lead", text: "One optional thing before you go: you can take a look at the app." }),
-      el("a", { class: "plain", id: "see-app", href: CONFIG.appUrl, target: "_blank", rel: "noopener", text: "See the app", onclick: sawApp })
+      el("a", { class: "plain", id: "see-app", href: CONFIG.appUrl, target: "_blank", rel: "noopener", text: "See the app", onclick: sawApp }),
+      el("p", { class: "hint", text: "The version in the store does not have the dares yet." })
     ];
     if (CONFIG.completionUrl) {
       nodes.push(el("p", { class: "lead", text: "To finish, tap the button below. It takes you back to Prolific." }));
@@ -684,7 +688,7 @@
     var table = el("table", {}, [
       el("thead", {}, [el("tr", {}, [
         el("th", { scope: "col", text: "Line" }), el("th", { scope: "col", text: "Shown" }),
-        el("th", { scope: "col", text: "Funniest" }), el("th", { scope: "col", text: "Weakest" }),
+        el("th", { scope: "col", text: "Most fun" }), el("th", { scope: "col", text: "Least fun" }),
         el("th", { scope: "col", text: "Would post" })
       ])]),
       el("tbody", {}, list.map(function (r) {
@@ -701,7 +705,7 @@
       el("p", { class: "step", text: "Preview only" }),
       el("p", { class: "lead", text: "Nothing was saved. This is what one person’s answers look like. In the real study, answers from 100 students are added up." }),
       el("p", { class: "hint", text: "Time: " + Math.floor(secs / 60) + " min " + (secs % 60) + " s. Excitement: " + data.app.excite1 + " before the dares, " + data.after.excite2 + " after. Biggest pull: " + partById[data.app.most].text + ". Least: " + partById[data.app.least].text + "." }),
-      el("p", { class: "hint", text: "Would post in: " + data.where.map(function (w) { return whereNames[w]; }).join(", ") + ". Reading check: " + (data.checkPassed ? "passed" : "missed") + ". Who should set the dare: " + SETTER[data.after.setter] + "." }),
+      el("p", { class: "hint", text: "Would post in: " + data.where.map(function (w) { return whereNames[w]; }).join(", ") + ". Reading check: " + (data.checkPassed ? "passed" : "missed") + ". Who should set the dare: " + SETTER_SHORT[data.after.setter] + "." }),
       el("p", { class: "hint", id: "saw-note", text: "See the app: not tapped." }),
       el("div", { class: "tablewrap" }, [table]),
       el("button", { type: "button", class: "plain", id: "again", text: "Start over", onclick: function () { reset(); saved = null; intro(); } })
@@ -714,7 +718,7 @@
   var peek = query.get("peek");
   if (peek) {
     S.about = { age: "19", student: "yes", sports: "lot", played: ["fantasy"], punished: "yes" };
-    S.app.excite1 = 7; S.app.most = S.app.order[1]; S.app.least = S.app.order[4]; S.app.group = "prob"; S.app.starter = "me"; S.app.mode = "either";
+    S.app.excite1 = 7; S.app.most = S.app.order[1]; S.app.least = S.app.order[3]; S.app.group = "prob"; S.app.starter = "me"; S.app.mode = "either";
     S.rounds = makeRounds();
     S.rounds[0].best = S.rounds[0].items[1]; S.rounds[0].worst = S.rounds[0].items[3];
     if (peek === "done") {
