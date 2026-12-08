@@ -158,7 +158,7 @@
   };
   var SETTER_SHORT = { app: "the app", winner: "this week’s winner", loser: "this week’s loser" };
 
-  var APP_TEXT = "It is free to play. Each week, you and your friends pick winners in college and pro games. You play with virtual coins at the real odds, and there are no cash prizes. Whoever finishes last that week does a quick 24-hour online dare, like posting one quick line as their status or story. Everyone sees the dare before the week starts.";
+  var APP_TEXT = "It is free to play. Each week, you and your friends pick winners in college and pro games. You play with virtual coins at the real odds, and there are no cash prizes. Whoever finishes last that week does a quick 24-hour online dare, like posting one line as their status or story. Everyone sees the dare before the week starts.";
 
   /*LOGIC*/
   function shuffle(list) {
@@ -523,7 +523,7 @@
       el("p", { class: "step", text: "The dares" }),
       el("h2", { text: "Someone in your group finished last" }),
       el("p", { class: "scene", text: "They must post one line for 24 hours. Everyone saw the line before the week started." }),
-      el("p", { class: "lead", text: "Next come " + S.rounds.length + " short rounds. Each round shows " + CONFIG.setSize + " lines. Tap the one that is the most fun to see a friend post, and the one that is the least fun." }),
+      el("p", { class: "lead", text: "Next up: " + S.rounds.length + " quick rounds. Each round shows " + CONFIG.setSize + " lines. Tap the one that is the most fun to see a friend post, and the one that is the least fun." }),
       el("p", { class: "lead", text: "The small label above a line shows where it would be posted. Each line comes up more than once, next to different lines. That is on purpose." }),
       el("button", { type: "button", class: "go", id: "scene-next", text: "Show me the lines", onclick: function () { mark("scene"); S.r = 0; round(); } })
     ], 0.27);
@@ -602,7 +602,7 @@
       reason,
       chips("q-setter", "Who should set next week’s dare? Whoever loses next week has to do it, even if they picked it.",
         setters, function () { return A.setter; }, function (v) { A.setter = v; }, next.refresh),
-      el("label", { class: "q", for: "idea", text: "Have a better dare?" }),
+      el("label", { class: "q", for: "idea", text: "Have a better dare? Write one line you would actually make a friend post as their bio, status or story." }),
       idea,
       next
     ], 0.9);
