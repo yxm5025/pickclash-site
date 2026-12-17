@@ -86,8 +86,9 @@
         document.getElementById("hint").innerHTML = "In the app, follow the prompt to join <b style=\"font-family:inherit;letter-spacing:0\">" + p.pod_name.replace(/</g, "&lt;") + "</b>, or enter invite code <b>" + code + "</b>.";
         if (p.rule) {
           document.getElementById("rule").textContent = p.rule;
-          var end = p.window_end ? new Date(p.window_end) : null;
-          if (end && !isNaN(end)) document.getElementById("tag").textContent = " · SETTLES " + end.toLocaleDateString("en-US", {month: "short", day: "numeric"}).toUpperCase();
+          // The week's result drops at 8 pm Eastern on the day it closes; the day is said in Eastern time for everyone.
+          var end = (p.drop_at || p.window_end) ? new Date(p.drop_at || p.window_end) : null;
+          if (end && !isNaN(end)) document.getElementById("tag").textContent = " · DROPS " + end.toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "America/New_York"}).toUpperCase();
           document.getElementById("strip").hidden = false;
         }
       }).catch(function () {});
