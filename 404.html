@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PickClash · Pod invite</title>
-<meta name="description" content="You've been invited to a PickClash pod. Make picks with friends. Loser takes the forfeit.">
+<meta name="description" content="You've been invited to a PickClash pod. Make picks with friends. Last place does a dare.">
 <style>
   :root { --page:#0E0E13; --card:#1C1C26; --green:#32D74B; --on-green:#06130A; --yellow:#FFD60A; --gold:#E8D898; --grey:#98989F; --light:#C8C8CF; --text:#F2F2F7; --dim:#6E6E78; }
   * { box-sizing: border-box; }
@@ -15,7 +15,7 @@
   hr { border:0; height:1px; background:rgba(255,255,255,0.08); margin:8px 0 2px; }
   .invite { font-size:20px; font-weight:800; line-height:1.3; }
   .meta { font-size:13px; color:var(--grey); }
-  /* the pod card's forfeit strip (11/4): gold hairline, gold eyebrow, the rule in ink */
+  /* the pod card's dare strip (11/4): gold hairline, gold eyebrow, the rule in ink */
   .strip { border-left:2px solid var(--gold); padding:2px 0 2px 12px; display:flex; flex-direction:column; gap:4px; }
   .strip .eyebrow { font-size:11px; font-weight:700; letter-spacing:1.2px; color:var(--gold); }
   .strip .eyebrow .tag { color:var(--dim); }
@@ -38,7 +38,7 @@
 <main>
   <div>
     <div class="wordmark">PickClash</div>
-    <div class="tagline">Make picks with friends. Loser takes the forfeit.</div>
+    <div class="tagline">Make picks with friends. Last place does a dare.</div>
   </div>
   <hr>
   <div>
@@ -46,7 +46,7 @@
     <div class="meta" id="meta">&nbsp;</div>
   </div>
   <div class="strip" id="strip" hidden>
-    <div class="eyebrow">THIS WEEK'S FORFEIT<span class="tag" id="tag"></span></div>
+    <div class="eyebrow">THIS WEEK'S DARE<span class="tag" id="tag"></span></div>
     <div class="rule" id="rule"></div>
   </div>
   <button class="btn btn-primary" id="get">Get PickClash</button>
