@@ -92,7 +92,7 @@ var SMART_BANNER = false, APP_STORE_ID = "6792824309";
   <a class="btn second" id="openBtn" href="#" hidden>Open PickClash</a>
   <p class="say warm" id="needApp" hidden>Don’t have it yet? Get PickClash.</p>
   <p class="say" id="iphoneOnly" hidden>PickClash is on iPhone.</p>
-  <button class="code" id="copy" hidden><span class="l">INVITE<br>CODE</span><span class="v" id="code"></span><span class="c" id="copyLabel">Copy code</span></button>
+  <button class="code" id="copy" hidden><span class="l">INVITE<br>CODE</span><span class="v" id="code"></span><span class="c" id="copyLabel">Copy invite</span></button>
   <a class="open" id="openLink" href="#" hidden>Already have PickClash?<b>Open in app</b></a>
   <div class="toast" id="toast" role="status"></div>
   <footer><a href="https://meanfieldllc.com/pickclash/privacy">Privacy Policy</a> · <a href="https://meanfieldllc.com/pickclash/terms">Terms and Conditions</a></footer>
@@ -185,11 +185,14 @@ var SMART_BANNER = false, APP_STORE_ID = "6792824309";
     var go = function () { $("toast").textContent = code ? "Invite copied." : ""; setTimeout(function () { location.href = STORE_URL; }, 500); };
     if (code) copyText(fullLink, go); else go();
   });
-  // The code alone, for anyone who would rather type or paste it under Join in the app.
+  // Copy invite (12/19): the FULL link, like Get PickClash, so no tap on this page can replace the
+  // link on the clipboard with something the app's first open does not look for. Everything in the
+  // app that takes the code takes the link too (the Paste sheet and the Join field). The six
+  // characters stay on the pill for anyone who would rather read or type them.
   $("copy").addEventListener("click", function () {
-    copyText(code, function () {
+    copyText(fullLink, function () {
       $("copy").classList.add("done"); $("copyLabel").textContent = "Copied ✓";
-      setTimeout(function () { $("copy").classList.remove("done"); $("copyLabel").textContent = "Copy code"; }, 2000);
+      setTimeout(function () { $("copy").classList.remove("done"); $("copyLabel").textContent = "Copy invite"; }, 2000);
     });
   });
   // Open: if the page is still in front a moment later, the app is not on this phone. Say what to do.
