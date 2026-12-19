@@ -5,112 +5,199 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PickClash · Pod invite</title>
 <meta name="description" content="You've been invited to a PickClash pod. Make picks with friends. Last place does a dare.">
+<meta name="theme-color" content="#080B10">
+<script>
+/* Apple's Smart App Banner (Safari on iPhone and iPad only): OPEN for someone who has the app,
+   VIEW for someone who does not. OFF until v2 is in the App Store: until then its VIEW would lead
+   to the older store version. Turn it on together with STORE_URL below. The code is in the page's
+   address, so the tag is written here, before Safari reads the head. */
+var SMART_BANNER = false, APP_STORE_ID = "6792824309";
+(function () {
+  if (!SMART_BANNER) return;
+  var m = location.pathname.match(/\/join\/([A-Za-z0-9]{6})\/?$/);
+  var arg = m ? "https://pickclash.co/join/" + m[1].toUpperCase() + location.search : "https://pickclash.co/";
+  document.write('<meta name="apple-itunes-app" content="app-id=' + APP_STORE_ID + ', app-argument=' + arg.replace(/"/g, "") + '">');
+})();
+</script>
 <style>
-  :root { --page:#0E0E13; --card:#1C1C26; --green:#32D74B; --on-green:#06130A; --yellow:#FFD60A; --gold:#E8D898; --grey:#98989F; --light:#C8C8CF; --text:#F2F2F7; --dim:#6E6E78; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--page); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
-  main { max-width:420px; margin:0 auto; padding:36px 20px 40px; display:flex; flex-direction:column; gap:14px; }
-  .wordmark { font-size:30px; font-weight:800; letter-spacing:-0.5px; }
-  .tagline { font-size:16px; color:var(--light); line-height:1.4; }
-  hr { border:0; height:1px; background:rgba(255,255,255,0.08); margin:8px 0 2px; }
-  .invite { font-size:20px; font-weight:800; line-height:1.3; }
-  .meta { font-size:13px; color:var(--grey); }
-  /* the pod card's dare strip (11/4): gold hairline, gold eyebrow, the rule in ink */
-  .strip { border-left:2px solid var(--gold); padding:2px 0 2px 12px; display:flex; flex-direction:column; gap:4px; }
-  .strip .eyebrow { font-size:11px; font-weight:700; letter-spacing:1.2px; color:var(--gold); }
-  .strip .eyebrow .tag { color:var(--dim); }
-  .strip .rule { font-size:17px; font-weight:600; color:var(--text); line-height:1.3; }
-  .btn { display:block; text-align:center; text-decoration:none; font-size:15px; font-weight:700; padding:14px; border-radius:12px; cursor:pointer; border:0; width:100%; }
-  .btn-primary { background:var(--green); color:var(--on-green); }
-  .btn-light { background:var(--text); color:var(--page); }
-  .cap { font-size:12px; color:var(--grey); text-align:center; margin-top:-8px; }
-  .hint { font-size:13px; color:var(--grey); line-height:1.5; text-align:center; }
-  .hint b { color:var(--text); font-family:ui-monospace,Menlo,monospace; letter-spacing:1px; }
-  .toast { font-size:12px; color:var(--green); text-align:center; min-height:16px; }
-  footer { margin-top:18px; font-size:12px; text-align:center; line-height:1.6; }
-  footer a { color:var(--green); text-decoration:underline; }
-  footer .dot { color:var(--dim); }
+  /* The v2 app's dark look (12/19/26): its colours, its condensed display type, hosted here. */
+  @font-face { font-family:"Barlow Condensed"; font-style:normal; font-weight:800; font-display:swap; src:url("/assets/fonts/barlow-condensed-800.woff2") format("woff2"); }
+  @font-face { font-family:"Barlow Condensed"; font-style:italic; font-weight:800; font-display:swap; src:url("/assets/fonts/barlow-condensed-800-italic.woff2") format("woff2"); }
+  :root { --bg:#080B10; --card:#111620; --tile:#181F2D; --ink:#F8FAFC; --soft:#CBD5E1; --muted:#94A3B8; --faint:#64748B;
+          --line:rgba(255,255,255,.09); --go:#22C55E; --go-ink:#051B0D; --gold:#FBBF24; --pale:#FDE68A; --last:#F43F5E;
+          --display:"Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif; color-scheme:dark; }
+  * { box-sizing:border-box; }
+  html { background:var(--bg); }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%; }
+  h1,p { margin:0; }
+  button { font:inherit; color:inherit; border:0; background:none; padding:0; cursor:pointer; text-align:inherit; -webkit-tap-highlight-color:transparent; }
+  a { color:inherit; }
+  [hidden] { display:none !important; }
+  main { max-width:430px; margin:0 auto; padding:26px 18px 34px; display:flex; flex-direction:column; gap:14px; min-height:100vh; min-height:100dvh; }
+  .brand { display:flex; align-items:center; gap:9px; }
+  .brand svg { width:44px; height:28px; flex:none; }
+  .wm { font:italic 800 30px/1 var(--display); letter-spacing:.3px; }
+  .wm span { color:var(--go); }
+  .tag { font-size:14px; color:var(--muted); font-weight:600; margin-top:-6px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:16px; display:flex; flex-direction:column; gap:11px; box-shadow:0 12px 30px rgba(0,0,0,.35); }
+  .eye { font-size:12px; font-weight:800; letter-spacing:.7px; color:var(--gold); text-transform:uppercase; }
+  .disp { font:800 38px/1 var(--display); letter-spacing:.3px; text-transform:uppercase; overflow-wrap:anywhere; }
+  .meta { align-self:flex-start; display:inline-flex; align-items:center; gap:7px; min-height:30px; padding:0 12px; border-radius:15px; background:var(--tile); border:1px solid var(--line); font-size:13px; font-weight:700; color:var(--soft); }
+  .meta svg { width:14px; height:14px; fill:currentColor; }
+  .promise { font-size:15px; font-weight:600; color:var(--soft); }
+  .promise .g { color:var(--gold); font-weight:800; } .promise .r { color:var(--last); font-weight:800; }
+  .dare { display:flex; gap:10px; align-items:center; padding:11px 12px; border-radius:14px; background:var(--tile); }
+  .dare p { font-size:14.5px; font-weight:700; line-height:1.3; }
+  .dare small { display:block; margin-top:3px; font-size:12px; font-weight:700; color:var(--muted); letter-spacing:.2px; }
+  .sticker { display:inline-flex; align-items:center; gap:4px; flex:none; padding:5px 10px; border-radius:999px; font-size:12.5px; font-weight:900; letter-spacing:.4px; color:var(--pale); background:linear-gradient(135deg,rgba(245,158,11,.38),#181208); border:1.5px solid rgba(251,191,36,.8); transform:rotate(-5deg); white-space:nowrap; }
+  .sticker svg { width:10px; height:12px; fill:currentColor; }
+  .sticker.quiet { color:var(--soft); background:rgba(255,255,255,.10); border-color:rgba(255,255,255,.35); transform:none; }
+  .btn { min-height:52px; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:800; font-size:17px; padding:0 14px; text-align:center; width:100%; text-decoration:none; }
+  .btn.go { background:var(--go); color:var(--go-ink); }
+  .btn.go small { font-size:11.5px; font-weight:700; opacity:.75; margin-top:-1px; }
+  .btn.go:active { transform:scale(.985); }
+  .btn.second { background:var(--tile); border:1px solid rgba(255,255,255,.22); color:var(--ink); min-height:48px; font-size:16px; }
+  .code { display:flex; align-items:center; gap:10px; min-height:48px; padding:0 6px 0 14px; border-radius:16px; background:var(--card); border:1px dashed rgba(251,191,36,.55); width:100%; }
+  .code .l { font-size:10.5px; font-weight:800; letter-spacing:.8px; color:var(--muted); line-height:1.25; }
+  .code .v { font:800 23px/1 var(--display); letter-spacing:3px; flex:1; }
+  .code .c { min-height:36px; padding:0 13px; border-radius:12px; background:rgba(251,191,36,.14); color:var(--gold); font-weight:800; font-size:13px; display:grid; place-items:center; white-space:nowrap; }
+  .code.done { border-style:solid; border-color:rgba(34,197,94,.7); }
+  .code.done .c { background:rgba(34,197,94,.16); color:var(--go); }
+  .open { align-self:center; font-size:13.5px; font-weight:600; color:var(--muted); min-height:44px; display:flex; align-items:center; text-align:center; text-decoration:none; }
+  .open b { color:var(--soft); font-weight:800; text-decoration:underline; text-underline-offset:3px; margin-left:5px; }
+  .say { font-size:14px; font-weight:700; color:var(--soft); text-align:center; }
+  .say.warm { color:var(--gold); }
+  .toast { font-size:13px; font-weight:700; color:var(--go); text-align:center; min-height:18px; }
+  footer { margin-top:auto; padding-top:10px; font-size:12px; color:var(--faint); text-align:center; }
+  footer a { text-underline-offset:3px; }
 </style>
 </head>
 <body>
-<style>main[hidden]{display:none !important}</style>
-<main id="notfound" hidden style="text-align:center"><h1 style="font-size:22px;margin:40px 0 8px">Page not found</h1><p><a href="/" style="color:#32D74B;font-weight:700">PickClash home</a></p></main>
-<main>
-  <div>
-    <div class="wordmark">PickClash</div>
-    <div class="tagline">Make picks with friends. Last place does a dare.</div>
+<main id="notfound" hidden style="text-align:center;min-height:0"><h1 style="font:800 30px/1.1 var(--display);text-transform:uppercase;margin:40px 0 8px">Page not found</h1><p><a href="/" style="color:#22C55E;font-weight:700">PickClash home</a></p></main>
+<main id="invite">
+  <div class="brand">
+    <svg viewBox="56 246 934 600" role="img" aria-label="PickClash"><polygon points="238,262 968,270 425,819" fill="#172032" stroke="#2A3650" stroke-width="5" stroke-linejoin="round"/><g fill="#22C55E" stroke="#22C55E" stroke-width="8" stroke-linejoin="round"><polygon points="166,266 236,266 421,816 419,826 356,826"/><polygon points="72,374 191,352 216,426 86,444"/><polygon points="160,658 283,626 304,690 182,722"/></g><polygon points="262,262 281,262 461,783 447,797" fill="#22C55E"/><g fill="none" stroke="#22C55E" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M332 300H820" stroke-dasharray="38 37"/><path d="M842 302L890 305L858 337"/><path d="M832 354L478 667" stroke-dasharray="36 37.5"/></g></svg>
+    <div class="wm">PICK<span>CLASH</span></div>
   </div>
-  <hr>
-  <div>
-    <div class="invite" id="invite">You’re invited to a pod</div>
-    <div class="meta" id="meta">&nbsp;</div>
+  <p class="tag">Pick sports games. Clash with friends.</p>
+
+  <div class="card">
+    <div class="eye" id="eye">You’re invited to</div>
+    <h1 class="disp" id="pod">a pod</h1>
+    <div class="meta" id="meta" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5.4" cy="5" r="2.6"/><circle cx="11.2" cy="5.600" r="2.1"/><path d="M.6 13c0-2.600 2.100-4.400 4.800-4.400s4.800 1.800 4.800 4.400z"/><path d="M11 13c0-1.400-.5-2.600-1.300-3.500.5-.2 1-.3 1.500-.3 2.300 0 4.200 1.500 4.200 3.800z"/></svg><span id="metaText"></span></div>
+    <p class="promise" id="promise">#1 takes <span class="g">the crown</span>. Last place <span class="r">owes a dare</span>.</p>
+    <div class="dare" id="dare" hidden><span class="sticker" id="sticker"></span><div><p id="dareText"></p><small id="drop"></small></div></div>
   </div>
-  <div class="strip" id="strip" hidden>
-    <div class="eyebrow">THIS WEEK'S DARE<span class="tag" id="tag"></span></div>
-    <div class="rule" id="rule"></div>
-  </div>
-  <button class="btn btn-primary" id="get">Get PickClash</button>
-  <div class="cap">Don’t have it yet</div>
-  <a class="btn btn-light" id="open" href="#">Open PickClash</a>
-  <div class="cap">Already installed</div>
-  <div class="toast" id="toast"></div>
-  <div class="hint" id="hint">In the app, follow the prompt or enter invite code <b id="code"></b>.</div>
-  <footer><a href="https://meanfieldllc.com/pickclash/privacy">Privacy Policy</a> <span class="dot">·</span> <a href="https://meanfieldllc.com/pickclash/terms">Terms and Conditions</a></footer>
+
+  <button class="btn go" id="get" hidden>Get PickClash<small>On the App Store</small></button>
+  <a class="btn second" id="openBtn" href="#" hidden>Open PickClash</a>
+  <p class="say warm" id="needApp" hidden>Don’t have it yet? Get PickClash.</p>
+  <p class="say" id="iphoneOnly" hidden>PickClash is on iPhone.</p>
+  <button class="code" id="copy" hidden><span class="l">INVITE<br>CODE</span><span class="v" id="code"></span><span class="c" id="copyLabel">Copy code</span></button>
+  <a class="open" id="openLink" href="#" hidden>Already have PickClash?<b>Open in app</b></a>
+  <div class="toast" id="toast" role="status"></div>
+  <footer><a href="https://meanfieldllc.com/pickclash/privacy">Privacy Policy</a> · <a href="https://meanfieldllc.com/pickclash/terms">Terms and Conditions</a></footer>
 </main>
 <script>
 (function () {
-  // ---- config: swap STORE_URL for the App Store link at launch (TestFlight public link while testing)
-  // App Store listing. While a build is only on TestFlight, swap in the external group's public link
-  // (App Store Connect → TestFlight → the group → Enable Public Link).
-  var STORE_URL = "https://testflight.apple.com/join/PxGMT4NX";   // TestFlight while v2 is in testing; App Store: https://apps.apple.com/us/app/pickclash/id6792824309
+  // ---- config. While v2 is only on TestFlight this is the TestFlight public link. AT THE V2 LAUNCH:
+  // set STORE_URL to https://apps.apple.com/us/app/pickclash/id6792824309 and SMART_BANNER (top) to true.
+  var STORE_URL = "https://testflight.apple.com/join/PxGMT4NX";
   var API = "https://zmmoo683b7.execute-api.us-east-1.amazonaws.com/Prod";
+  function $(id) { return document.getElementById(id); }
 
   var parts = location.pathname.replace(/\/+$/, "").split("/");
-  if (parts.length < 2 || parts[parts.length - 2] !== "join") {
-    document.getElementById("notfound").hidden = false;
-    var mains = document.getElementsByTagName("main"); mains[1].hidden = true; return;
-  }
+  if (parts.length < 2 || parts[parts.length - 2] !== "join") { $("notfound").hidden = false; $("invite").hidden = true; return; }
   var code = (parts[parts.length - 1] || "").toUpperCase();
   if (!/^[A-Z0-9]{6}$/.test(code)) code = (new URLSearchParams(location.search).get("code") || "").toUpperCase();
+  if (!/^[A-Z0-9]{6}$/.test(code)) code = "";
   var by = new URLSearchParams(location.search).get("by") || "";
-  var fullLink = "https://pickclash.co/join/" + code + (by ? "?by=" + encodeURIComponent(by) : "");
+  var tail = code + (by ? "?by=" + encodeURIComponent(by) : "");
+  var fullLink = "https://pickclash.co/join/" + tail, appLink = "pickclash://join/" + tail;
 
-  document.getElementById("code").textContent = code || "——————";
-  document.getElementById("open").href = "pickclash://join/" + code + (by ? "?by=" + encodeURIComponent(by) : "");
+  // ---- who is looking. The page cannot know whether the app is installed.
+  //  - Safari on iPhone or iPad: Apple's banner (when on) and a quiet "Open in app" link.
+  //  - Any other browser on an iPhone (Instagram, TikTok, Snapchat and other in-app browsers; Chrome):
+  //    no banner exists there and a tapped link does not open the app, so Open PickClash is a real button.
+  //  - Android or a computer: PickClash is on iPhone.
+  var ua = navigator.userAgent || "";
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var inApp = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Snapchat|Twitter|LinkedInApp|Line\/|MicroMessenger|WhatsApp|Pinterest|Discord|GSA\//i.test(ua);
+  var otherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo|Brave/i.test(ua);
+  var safari = ios && !inApp && !otherBrowser && /Safari\//.test(ua) && /Version\//.test(ua);
+
+  if (code) { $("code").textContent = code; $("copy").hidden = false; }
+  if (ios) {
+    $("get").hidden = false;
+    if (code) { var open = safari ? $("openLink") : $("openBtn"); open.href = appLink; open.hidden = false; }
+  } else {
+    $("iphoneOnly").hidden = false;
+  }
 
   function leagueName(k) { return ({NFL:"Pro Football", NCAAF:"College Football", MLB:"Pro Baseball", NBA:"Pro Basketball", NCAAB:"College Basketball"})[k] || k || ""; }
   function members(n) { return n === 1 ? "1 member" : n + " members"; }
+  var FLAME = '<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M6 0c.6 2.600 4 4 4 8a4 4 0 0 1-8 0c0-1.600.8-2.600 1.600-3.400.2 1.200.8 1.800 1.400 2C4.600 4.400 5 2 6 0z"/></svg>';
+  // What each mode is, in the first sentence of Create Pod's own lines. The week's exact line stays in the app.
+  var MODES = {
+    chill: { sticker: FLAME + "DARE", text: "Last place posts an absurd line on their social story." },
+    house: { sticker: FLAME + "RULES", text: "Agree on your own dare off the app." },
+    crown: { sticker: "CROWN ONLY", text: "No dare for last place.", quiet: true }
+  };
 
+  function show(p) {
+    $("eye").textContent = p.invited_by ? p.invited_by + " invited you to" : "You’re invited to";
+    $("pod").textContent = p.pod_name;
+    var meta = [members(p.member_count)]; if (p.league) meta.push(leagueName(p.league));
+    $("metaText").textContent = meta.join(" · "); $("meta").hidden = false;
+    // The mode is null while last week's Pod Boss is still choosing, or before the 8 PM drop.
+    var mode = MODES[p.mode] || (p.week_state && p.week_state !== "set" ? { sticker: FLAME + "PENDING", text: "The Pod Boss is choosing this week’s dare." } : (p.rule ? MODES.chill : null));
+    if (p.mode === "crown") $("promise").innerHTML = '#1 takes <span class="g">the crown</span>.';
+    if (!mode) return;
+    $("sticker").innerHTML = mode.sticker; $("sticker").className = "sticker" + (mode.quiet ? " quiet" : "");
+    $("dareText").textContent = mode.text;
+    // The week's result drops at 8 pm Eastern on the day it closes; the day is said in Eastern time for everyone.
+    var end = (p.drop_at || p.window_end) ? new Date(p.drop_at || p.window_end) : null;
+    $("drop").textContent = end && !isNaN(end) ? "Drops " + end.toLocaleDateString("en-US", {weekday: "short", timeZone: "America/New_York"}) + " 8 PM ET" : "";
+    $("dare").hidden = false;
+  }
+  function noPod() {
+    $("eye").textContent = "This invite"; $("pod").textContent = "No pod with that code"; $("pod").style.fontSize = "30px";
+    $("promise").textContent = "Ask your friend for a new link."; $("copy").hidden = true; $("openLink").hidden = true; $("openBtn").hidden = true;
+  }
   if (code) {
     fetch(API + "/pod-preview?code=" + encodeURIComponent(code) + (by ? "&by=" + encodeURIComponent(by) : ""))
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (p) {
-        if (!p) return;
-        document.getElementById("invite").textContent = (p.invited_by ? p.invited_by + " invited you to " : "You’re invited to ") + p.pod_name;
-        var meta = [members(p.member_count)]; if (p.league) meta.push(leagueName(p.league));
-        document.getElementById("meta").textContent = meta.join(" · ");
-        document.getElementById("hint").innerHTML = "In the app, follow the prompt to join <b style=\"font-family:inherit;letter-spacing:0\">" + p.pod_name.replace(/</g, "&lt;") + "</b>, or enter invite code <b>" + code + "</b>.";
-        if (p.rule) {
-          document.getElementById("rule").textContent = p.rule;
-          // The week's result drops at 8 pm Eastern on the day it closes; the day is said in Eastern time for everyone.
-          var end = (p.drop_at || p.window_end) ? new Date(p.drop_at || p.window_end) : null;
-          if (end && !isNaN(end)) document.getElementById("tag").textContent = " · DROPS " + end.toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "America/New_York"}).toUpperCase();
-          document.getElementById("strip").hidden = false;
-        }
-      }).catch(function () {});
+      .then(function (r) { if (r.status === 404) { noPod(); return null; } return r.ok ? r.json() : null; })
+      .then(function (p) { if (p && p.pod_name) show(p); })
+      .catch(function () {});
   }
 
-  // Get PickClash: copy the FULL link (the app detects the pattern on first launch, no prompt), then the store.
-  document.getElementById("get").addEventListener("click", function () {
-    var done = function () { document.getElementById("toast").textContent = "Invite copied — tap Paste in the app."; setTimeout(function () { location.href = STORE_URL; }, 600); };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(fullLink).then(done, function () { location.href = STORE_URL; });
-    } else {
-      var ta = document.createElement("textarea"); ta.value = fullLink; document.body.appendChild(ta); ta.select();
+  function copyText(text, done) {
+    var fallback = function () {
+      var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
       try { document.execCommand("copy"); } catch (e) {}
       document.body.removeChild(ta); done();
-    }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  }
+
+  // Get PickClash: copy the FULL link first (on a new phone the app's first open offers one Paste tap
+  // that lands the person in the pod), then the store.
+  $("get").addEventListener("click", function () {
+    var go = function () { $("toast").textContent = code ? "Invite copied." : ""; setTimeout(function () { location.href = STORE_URL; }, 500); };
+    if (code) copyText(fullLink, go); else go();
   });
+  // The code alone, for anyone who would rather type or paste it under Join in the app.
+  $("copy").addEventListener("click", function () {
+    copyText(code, function () {
+      $("copy").classList.add("done"); $("copyLabel").textContent = "Copied ✓";
+      setTimeout(function () { $("copy").classList.remove("done"); $("copyLabel").textContent = "Copy code"; }, 2000);
+    });
+  });
+  // Open: if the page is still in front a moment later, the app is not on this phone. Say what to do.
+  function opened() { setTimeout(function () { if (!document.hidden) $("needApp").hidden = false; }, 1600); }
+  $("openBtn").addEventListener("click", opened);
+  $("openLink").addEventListener("click", opened);
 })();
 </script>
 </body>
