@@ -8,10 +8,10 @@
 <meta name="theme-color" content="#080B10">
 <script>
 /* Apple's Smart App Banner (Safari on iPhone and iPad only): OPEN for someone who has the app,
-   VIEW for someone who does not. OFF until v2 is in the App Store: until then its VIEW would lead
-   to the older store version. Turn it on together with STORE_URL below. The code is in the page's
+   VIEW for someone who does not. ON since 12/24/26, the day v2 reached the App Store (it was off
+   before, because its VIEW would have led to the older store version). The code is in the page's
    address, so the tag is written here, before Safari reads the head. */
-var SMART_BANNER = false, APP_STORE_ID = "6792824309";
+var SMART_BANNER = true, APP_STORE_ID = "6792824309";
 (function () {
   if (!SMART_BANNER) return;
   var m = location.pathname.match(/\/join\/([A-Za-z0-9]{6})\/?$/);
@@ -99,9 +99,9 @@ var SMART_BANNER = false, APP_STORE_ID = "6792824309";
 </main>
 <script>
 (function () {
-  // ---- config. While v2 is only on TestFlight this is the TestFlight public link. AT THE V2 LAUNCH:
-  // set STORE_URL to https://apps.apple.com/us/app/pickclash/id6792824309 and SMART_BANNER (top) to true.
-  var STORE_URL = "https://testflight.apple.com/join/PxGMT4NX";
+  // ---- config. The App Store page since the v2 launch of 12/24/26 (it was the TestFlight public
+  // link while v2 was only on TestFlight). SMART_BANNER at the top was turned on the same day.
+  var STORE_URL = "https://apps.apple.com/us/app/pickclash/id6792824309";
   var API = "https://zmmoo683b7.execute-api.us-east-1.amazonaws.com/Prod";
   function $(id) { return document.getElementById(id); }
 
